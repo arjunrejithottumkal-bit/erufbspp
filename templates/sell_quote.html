@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Device Quote | Refurb Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8 text-center">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-4">
+                <div class="p-5">
+                    <div class="mb-4">
+                        <i class="fa-solid fa-circle-check text-success fs-1 mb-3"></i>
+                        <h2 class="fw-bold">We've Calculated Your Quote!</h2>
+                        <p class="text-muted">Based on the condition report for your <strong>{{ valuation.device }}</strong>.</p>
+                    </div>
+
+                    <div class="bg-light rounded-4 p-4 mb-4">
+                        <span class="text-muted small text-uppercase fw-bold d-block mb-1">Estimated Value</span>
+                        <h1 class="display-4 fw-bold text-rs-teal mb-0" style="color: var(--rs-teal);">₹{{ valuation.predicted_price }}</h1>
+                    </div>
+
+                    <div class="row text-start mb-4">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-list-check me-2 text-rs-teal"></i>Condition Summary</h6>
+                            <ul class="list-unstyled small">
+                                {% for question, answer in valuation.condition_report.items %}
+                                    <li class="mb-2 d-flex justify-content-between">
+                                        <span class="text-muted">{{ question }}</span>
+                                        <span class="fw-bold {% if answer == 'Yes' %}text-danger{% else %}text-success{% endif %}">{{ answer }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6 border-start d-none d-md-block">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-truck-fast me-2 text-rs-teal"></i>Next Steps</h6>
+                            <p class="small text-muted">1. Accept the quote below.<br>2. Pick a convenient pickup date.<br>3. Get paid after physical inspection!</p>
+                        </div>
+                    </div>
+
+                    <hr class="my-4 opacity-10">
+
+                    <form action="{% url 'confirm_valuation' valuation.id %}" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4 text-start">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Select Pickup Date</label>
+                            <input type="date" name="pickup_date" class="form-control form-control-lg border-0 bg-light rounded-3" required min="{{ current_date }}">
+                        </div>
+                        
+                        <div class="d-grid gap-3">
+                            <button type="submit" class="btn btn-rs-teal btn-lg rounded-pill fw-bold py-3">Accept & Schedule Pickup <i class="fa-solid fa-calendar-check ms-2"></i></button>
+                            <a href="{% url 'sell_device' %}" class="btn btn-link text-muted fw-bold">Recalculate Quote</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <p class="small text-muted">Note: The final price may vary slightly after physical verification by our technician at the time of pickup.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-rs-teal { background-color: var(--rs-teal); color: white; border: none; transition: 0.3s; }
+    .btn-rs-teal:hover { background-color: #359182; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(66, 179, 161, 0.3); }
+    .text-rs-teal { color: var(--rs-teal); }
+</style>
+{% endblock %}

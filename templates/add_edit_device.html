@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}{% if device %}Edit{% else %}Add{% endif %} Device | RefurbStore Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+:root { --teal: #42b3a1; }
+.form-card { border: 1px solid #e9ecef; border-radius: 16px; background: white; padding: 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+.form-label { font-weight: 600; color: #555; }
+.form-control, .form-select { border-radius: 8px; padding: 12px 16px; border-color: #dee2e6; }
+.form-control:focus, .form-select:focus { border-color: var(--teal); box-shadow: 0 0 0 0.25rem rgba(66, 179, 161, 0.25); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 max-w-7xl" style="max-width: 800px;">
+    
+    <div class="mb-4 d-flex align-items-center gap-3">
+        <a href="{% url 'admin_devices' %}" class="btn btn-light rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div>
+            <h2 class="fw-bold mb-0">{% if device %}Edit {{ device.brand }} {{ device.model_name }}{% else %}Add New Device{% endif %}</h2>
+            <p class="text-muted mb-0">Update store catalog details.</p>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="row g-4">
+                <div class="col-md-12">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select" required>
+                        <option value="">Select Category...</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if device and device.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Brand</label>
+                    <input type="text" name="brand" class="form-control" value="{{ device.brand|default:'' }}" required placeholder="e.g. Apple">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Model Name</label>
+                    <input type="text" name="model_name" class="form-control" value="{{ device.model_name|default:'' }}" required placeholder="e.g. iPhone 13">
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label">Specifications (JSON Format)</label>
+                    <textarea name="specs" class="form-control font-monospace" rows="4" placeholder='{"Storage": "128GB", "RAM": "4GB"}'>{{ device.specs|default:'' }}</textarea>
+                    <div class="form-text">Optional. Valid JSON mapping of specifications.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Selling Base Price (₹)</label>
+                    <input type="number" step="0.01" name="base_price" class="form-control" value="{{ device.base_price|default:'' }}" required placeholder="0.00">
+                    <div class="form-text">Retail baseline price (before condition modifiers)</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Buyback Base Price (₹)</label>
+                    <input type="number" step="0.01" name="buyback_base_price" class="form-control" value="{{ device.buyback_base_price|default:''|floatformat:2 }}" placeholder="0.00">
+                    <div class="form-text">Set this to allow users to sell this device to us.</div>
+                </div>
+            </div>
+
+            {% if not device %}
+            <hr class="my-4">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-boxes-stacked me-2 text-muted"></i>Initial Stock Setup (Optional)</h5>
+            <p class="small text-muted mb-4">You can instantly add one physical item to the store inventory right now by specifying its quality grade.</p>
+            
+            <div class="row g-4 bg-light p-3 border rounded-3 ms-0 me-0">
+                <div class="col-md-6">
+                    <label class="form-label">Quality Grade</label>
+                    <select name="stock_grade" class="form-select">
+                        <option value="">Do not add stock right now</option>
+                        <option value="A">Grade A - Excellent</option>
+                        <option value="B">Grade B - Good</option>
+                        <option value="C">Grade C - Fair</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Final Selling Price (₹)</label>
+                    <input type="number" step="0.01" name="stock_price" class="form-control" placeholder="0.00">
+                    <div class="form-text">The actual price this specific item will sell for.</div>
+                </div>
+            </div>
+            {% endif %}
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'admin_devices' %}" class="btn btn-light rounded-pill px-4">Cancel</a>
+                <button type="submit" class="btn text-white fw-bold shadow-sm rounded-pill px-5" style="background: var(--teal);">
+                    <i class="fa-solid fa-save me-2"></i> Save Device
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

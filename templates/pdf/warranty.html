@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Helvetica', 'Arial', sans-serif; color: #000; line-height: 1.5; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+        .title { font-size: 24px; font-weight: bold; }
+        .company { font-size: 14px; color: #555; }
+        .details-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        .details-table th, .details-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        .details-table th { background-color: #f2f2f2; width: 30%; }
+        .terms { font-size: 12px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">WARRANTY CERTIFICATE</div>
+        <div class="company">{{ company_name }}</div>
+    </div>
+
+    <table class="details-table">
+        <tr>
+            <th>Product</th>
+            <td>{{ order.inventory_item.task.device.brand }} {{ order.inventory_item.task.device.model_name }}</td>
+        </tr>
+        <tr>
+            <th>Serial Number</th>
+            <td>RS-{{ order.inventory_item.id }}-{{ order.id }}</td>
+        </tr>
+        <tr>
+            <th>Customer Name</th>
+            <td>{{ order.customer.first_name }} {{ order.customer.last_name }}</td>
+        </tr>
+        <tr>
+            <th>Purchase Date</th>
+            <td>{{ order.order_date|date:"d M Y" }}</td>
+        </tr>
+        <tr>
+            <th>Valid Until</th>
+            <td><strong>{{ expiry_date|date:"d M Y" }}</strong></td>
+        </tr>
+    </table>
+
+    <div class="terms">
+        <strong>Warranty Terms & Conditions:</strong>
+        <ol>
+            <li>This warranty covers hardware manufacturing defects only.</li>
+            <li>Physical damage, liquid damage, and unauthorized repair void this warranty.</li>
+            <li>Software issues and normal battery degradation are not covered.</li>
+            <li>This certificate or the original Order ID is required for warranty claims.</li>
+        </ol>
+    </div>
+</body>
+</html>

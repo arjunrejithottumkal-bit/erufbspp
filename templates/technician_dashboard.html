@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Technician Dashboard - Refurb Store{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-wrench text-primary me-2"></i>Technician Dashboard</h2>
+            <p class="text-muted mb-0">Manage and update your assigned refurbishment tasks.</p>
+        </div>
+        <span class="badge bg-light text-dark border p-2 shadow-sm fs-6">
+            <i class="fa-solid fa-user-gear me-1"></i> {{ user.username }}
+        </span>
+    </div>
+
+    <div class="row g-4">
+        {% for task in tasks %}
+        <div class="col-lg-6">
+            <div class="card glass-card h-100 position-relative">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="badge bg-primary bg-opacity-10 text-primary mb-2 border border-primary-subtle">
+                                Task #{{ task.id }}
+                            </span>
+                            <h4 class="fw-bold mb-1">{{ task.device.brand }} {{ task.device.model_name }}</h4>
+                            <p class="text-muted small mb-0"><i class="fa-regular fa-clock me-1"></i> Last updated: {{ task.updated_at|date:"M d, Y h:i A" }}</p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge 
+                                {% if task.stage == 'INTAKE' %}bg-secondary
+                                {% elif task.stage == 'INSPECTION' %}bg-info
+                                {% elif task.stage == 'REPAIR' %}bg-warning text-dark
+                                {% elif task.stage == 'READY' %}bg-success
+                                {% endif %} fs-6 shadow-sm">
+                                {{ task.get_stage_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 mb-4 mt-3 border">
+                        <small class="text-muted fw-bold d-block mb-1">Device Specs</small>
+                        <p class="mb-0 small">{{ task.device.specs|truncatechars:120 }}</p>
+                    </div>
+
+                    {% if task.notes %}
+                    <div class="mb-4">
+                        <small class="text-muted fw-bold d-block mb-1">Task Notes</small>
+                        <p class="small fst-italic mb-0 text-secondary">{{ task.notes }}</p>
+                    </div>
+                    {% endif %}
+
+                    <form action="{% url 'update_task_stage' task.id %}" method="POST" class="mt-auto pt-3 border-top">
+                        {% csrf_token %}
+                        <div class="row g-2 align-items-center">
+                            <div class="col-8">
+                                <select name="stage" class="form-select form-select-sm border-0 bg-light fw-medium">
+                                    {% for value, label in stage_choices %}
+                                        <option value="{{ value }}" {% if task.stage == value %}selected{% endif %}>Update to: {{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-primary-custom btn-sm w-100"><i class="fa-solid fa-floppy-disk me-1"></i> Save</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light text-center p-5 rounded-4 border shadow-sm">
+                <i class="fa-solid fa-clipboard-check fa-3x text-success mb-3 opacity-75"></i>
+                <h4 class="text-dark fw-bold">All caught up!</h4>
+                <p class="text-muted mb-0">You currently have no active tasks assigned to you.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% block title %}Sell Your Device | Refurb Store{% endblock %}
+
+{% block extra_head %}
+<style>
+:root { --teal: #42b3a1; --teal-dark: #359182; }
+
+.sell-hero { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); padding: 60px 0; }
+.sell-steps-bar .step { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.5); font-size: 0.85rem; }
+.sell-steps-bar .step.active { color: white; font-weight: 700; }
+.sell-steps-bar .step-num { width: 28px; height: 28px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
+.sell-steps-bar .step.active .step-num { background: var(--teal); border-color: var(--teal); }
+.sell-steps-bar .step-line { flex: 1; height: 2px; background: rgba(255,255,255,0.2); max-width: 80px; }
+
+.category-tab { border: 2px solid var(--rs-border); border-radius: 16px; padding: 16px 28px; cursor: pointer; transition: all 0.2s; background: var(--rs-panel-bg); display: flex; align-items: center; gap: 12px; }
+.category-tab:hover, .category-tab.active { border-color: var(--teal); background: rgba(66, 179, 161, 0.05); }
+.category-tab .cat-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--teal), var(--teal-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.3rem; }
+
+.brand-section { margin-bottom: 32px; }
+.brand-header { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--rs-text-muted); margin-bottom: 12px; border-bottom: 2px solid var(--rs-border); padding-bottom: 8px; }
+.device-card { border: 2px solid var(--rs-border); border-radius: 16px; padding: 16px; cursor: pointer; transition: all 0.2s; background: var(--rs-panel-bg); text-align: center; }
+.device-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.device-card.selected { border-color: var(--teal); background: rgba(66, 179, 161, 0.05); }
+.device-card .device-name { font-weight: 700; font-size: 0.9rem; margin-top: 8px; color: var(--rs-black); }
+.device-card .device-price { font-size: 0.8rem; color: var(--teal); font-weight: 600; }
+.device-card .device-brand { font-size: 0.72rem; color: var(--rs-text-muted); }
+
+.condition-card { background: var(--rs-panel-bg); border: 2px solid var(--rs-border); border-radius: 16px; padding: 20px; margin-bottom: 16px; transition: border-color 0.2s; }
+.condition-card:has(input:checked) { border-color: var(--teal); }
+.condition-toggle .btn-check:checked + .btn-outline-danger { background: #dc3545; color: white; }
+.condition-toggle .btn-check:checked + .btn-outline-success { background: #198754; color: white; }
+
+.btn-teal { background: var(--teal); color: white; border: none; border-radius: 50px; padding: 12px 36px; font-weight: 700; transition: all 0.3s; }
+.btn-teal:hover { background: var(--teal-dark); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(66,179,161,0.35); color: white; }
+.sell-hero h1, .sell-hero p { color: white !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<div class="sell-hero text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h1 class="display-5 fw-bold mb-2">Sell Your Old Device</h1>
+                <p class="lead opacity-75 mb-4">Get an instant quote based on your device's condition. We pick up from your doorstep!</p>
+                <div class="sell-steps-bar d-flex align-items-center gap-2">
+                    <div class="step active" id="bar-step1"><div class="step-num">1</div><span>Select Device</span></div>
+                    <div class="step-line"></div>
+                    <div class="step" id="bar-step2"><div class="step-num">2</div><span>Condition Check</span></div>
+                    <div class="step-line"></div>
+                    <div class="step" id="bar-step3"><div class="step-num">3</div><span>Get Quote</span></div>
+                </div>
+            </div>
+            <div class="col-md-5 text-end d-none d-md-block">
+                <i class="fa-solid fa-mobile-screen-button" style="font-size: 6rem; opacity: 0.15;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+<form method="POST" id="sell-form">
+{% csrf_token %}
+<input type="hidden" name="device_id" id="selected-device-id">
+
+<!-- STEP 1: Device Selection -->
+<div id="step-1">
+    <h4 class="fw-bold mb-1">Choose What You Want to Sell</h4>
+    <p class="text-muted mb-4">Select the category, brand and model of your device.</p>
+
+    <!-- Category Tabs -->
+    <div class="d-flex gap-3 mb-5">
+        {% for cat_name, brands in grouped.items %}
+        <div class="category-tab {% if forloop.first %}active{% endif %}" onclick="showCategory('{{ cat_name|slugify }}')" id="tab-{{ cat_name|slugify }}">
+            <div class="cat-icon">
+                {% if 'Laptop' in cat_name %}<i class="fa-solid fa-laptop"></i>{% else %}<i class="fa-solid fa-mobile-screen-button"></i>{% endif %}
+            </div>
+            <div>
+                <div class="fw-bold">{{ cat_name }}</div>
+                <div class="small text-muted">{{ brands|length }} brands</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Device Cards per Category -->
+    {% for cat_name, brands in grouped.items %}
+    <div id="cat-{{ cat_name|slugify }}" class="category-panel" {% if not forloop.first %}style="display:none"{% endif %}>
+        {% for brand_name, devices in brands.items %}
+        <div class="brand-section">
+            <div class="brand-header"><i class="fa-solid fa-tag me-2"></i>{{ brand_name }}</div>
+            <div class="row g-3">
+                {% for device in devices %}
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="device-card" onclick="selectDevice({{ device.id }}, this)">
+                        <i class="fa-solid {% if 'Laptop' in cat_name %}fa-laptop{% else %}fa-mobile-screen-button{% endif %} fs-2" style="color: var(--teal);"></i>
+                        <div class="device-brand">{{ device.brand }}</div>
+                        <div class="device-name">{{ device.model_name }}</div>
+                        <div class="device-price">Up to ₹{{ device.buyback_base_price|floatformat:0 }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+    {% if not grouped %}
+    <div class="alert alert-info rounded-4">
+        <i class="fa-solid fa-circle-info me-2"></i>
+        No devices available for selling yet. Please check back soon.
+    </div>
+    {% endif %}
+
+    <div class="text-end mt-4">
+        <button type="button" class="btn btn-teal px-5" onclick="goToCondition()" id="next-btn" disabled>
+            Next: Check Condition <i class="fa-solid fa-arrow-right ms-2"></i>
+        </button>
+    </div>
+</div>
+
+<!-- STEP 2: Condition Check -->
+<div id="step-2" style="display:none;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h4 class="fw-bold mb-1">Tell Us About Your Device's Condition</h4>
+            <p class="text-muted mb-4">Be honest — it helps us give you the best price!</p>
+
+            <div class="condition-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div><h6 class="fw-bold mb-1"><i class="fa-solid fa-mobile me-2 text-muted"></i>Screen Cracked or Damaged?</h6><p class="small text-muted mb-0">Visible cracks, deep scratches, or dead pixels.</p></div>
+                    <div class="btn-group condition-toggle">
+                        <input type="radio" class="btn-check" name="screen_cracked" id="sc_yes" value="yes"><label class="btn btn-outline-danger rounded-start-pill px-4" for="sc_yes">Yes</label>
+                        <input type="radio" class="btn-check" name="screen_cracked" id="sc_no" value="no" checked><label class="btn btn-outline-success rounded-end-pill px-4" for="sc_no">No</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="condition-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div><h6 class="fw-bold mb-1"><i class="fa-solid fa-dents me-2 text-muted"></i>Body Dents or Scratches?</h6><p class="small text-muted mb-0">Structural damage, bent frame, or paint peeling.</p></div>
+                    <div class="btn-group condition-toggle">
+                        <input type="radio" class="btn-check" name="body_dents" id="bd_yes" value="yes"><label class="btn btn-outline-danger rounded-start-pill px-4" for="bd_yes">Yes</label>
+                        <input type="radio" class="btn-check" name="body_dents" id="bd_no" value="no" checked><label class="btn btn-outline-success rounded-end-pill px-4" for="bd_no">No</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="condition-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div><h6 class="fw-bold mb-1"><i class="fa-solid fa-camera me-2 text-muted"></i>Camera Working Perfectly?</h6><p class="small text-muted mb-0">Focus issues, blurry images, or non-functional lens.</p></div>
+                    <div class="btn-group condition-toggle">
+                        <input type="radio" class="btn-check" name="camera_faulty" id="cf_yes" value="yes"><label class="btn btn-outline-danger rounded-start-pill px-4" for="cf_yes">Faulty</label>
+                        <input type="radio" class="btn-check" name="camera_faulty" id="cf_no" value="no" checked><label class="btn btn-outline-success rounded-end-pill px-4" for="cf_no">Perfect</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="condition-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div><h6 class="fw-bold mb-1"><i class="fa-solid fa-battery-quarter me-2 text-muted"></i>Battery Needs Service?</h6><p class="small text-muted mb-0">Drains quickly, swollen, or device shuts down unexpectedly.</p></div>
+                    <div class="btn-group condition-toggle">
+                        <input type="radio" class="btn-check" name="battery_poor" id="bp_yes" value="yes"><label class="btn btn-outline-danger rounded-start-pill px-4" for="bp_yes">Yes</label>
+                        <input type="radio" class="btn-check" name="battery_poor" id="bp_no" value="no" checked><label class="btn btn-outline-success rounded-end-pill px-4" for="bp_no">No</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <button type="button" class="btn btn-link text-muted fw-bold" onclick="goToStep(1)"><i class="fa-solid fa-arrow-left me-2"></i>Back</button>
+                <button type="submit" class="btn btn-teal px-5"><i class="fa-solid fa-calculator me-2"></i>Calculate My Price</button>
+            </div>
+        </div>
+    </div>
+</div>
+</form>
+</div>
+
+<script>
+let selectedDeviceId = null;
+
+function showCategory(slug) {
+    document.querySelectorAll('.category-panel').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('cat-' + slug).style.display = 'block';
+    document.getElementById('tab-' + slug).classList.add('active');
+}
+
+function selectDevice(id, el) {
+    document.querySelectorAll('.device-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDeviceId = id;
+    document.getElementById('selected-device-id').value = id;
+    document.getElementById('next-btn').disabled = false;
+}
+
+function goToCondition() {
+    if (!selectedDeviceId) { alert('Please select a device first!'); return; }
+    goToStep(2);
+}
+
+function goToStep(n) {
+    document.getElementById('step-1').style.display = n === 1 ? 'block' : 'none';
+    document.getElementById('step-2').style.display = n === 2 ? 'block' : 'none';
+    // Update step bar
+    document.getElementById('bar-step1').className = 'step ' + (n >= 1 ? 'active' : '');
+    document.getElementById('bar-step2').className = 'step ' + (n >= 2 ? 'active' : '');
+    document.getElementById('bar-step3').className = 'step ' + (n >= 3 ? 'active' : '');
+    window.scrollTo(0, 0);
+}
+</script>
+{% endblock %}

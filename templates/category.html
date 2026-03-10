@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container rs-section">
+    <div class="row g-4">
+        <!-- Sidebar Filters -->
+        <form id="filterForm" method="GET" class="col-lg-3 d-none d-lg-block">
+            <div class="bg-white p-4 rounded-4 border sticky-top" style="top: 20px;">
+                <h5 class="mb-4">Filters</h5>
+                
+                <div class="mb-4">
+                    <h6 class="fw-bold small text-uppercase text-muted mb-3">Condition Grade</h6>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="grade" value="A" id="cond1" onchange="this.form.submit()" {% if 'A' in selected_grades %}checked{% endif %}>
+                        <label class="form-check-label small" for="cond1">Grade A - Excellent</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="grade" value="B" id="cond2" onchange="this.form.submit()" {% if 'B' in selected_grades %}checked{% endif %}>
+                        <label class="form-check-label small" for="cond2">Grade B - Good</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="grade" value="C" id="cond3" onchange="this.form.submit()" {% if 'C' in selected_grades %}checked{% endif %}>
+                        <label class="form-check-label small" for="cond3">Grade C - Fair</label>
+                    </div>
+                </div>
+
+                <div class="mb-0">
+                    <h6 class="fw-bold small text-uppercase text-muted mb-3">Max Price: ₹<span id="priceVal">{{ current_max_price }}</span></h6>
+                    <input type="range" class="form-range" name="max_price" min="1000" max="250000" step="1000" id="priceRange" value="{{ current_max_price }}" onchange="this.form.submit()" oninput="document.getElementById('priceVal').innerText=this.value">
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>₹1K</span>
+                        <span>₹2.5L+</span>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Product Listing -->
+        <div class="col-lg-9">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h3 class="m-0">{{ category_name }}</h3>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small text-muted">Sort by:</span>
+                    <select class="form-select form-select-sm border-0 bg-white" style="width: 160px;" name="sort" onchange="document.getElementById('filterForm').submit()" form="filterForm">
+                        <option value="">Popularity</option>
+                        <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                {% for inventory in items %}
+                <div class="col-6 col-md-4">
+                    <a href="{% url 'product_detail' inventory.id %}" class="rs-card">
+                        <div class="rs-badge-assured">REFURB STORE ASSURED</div>
+                        <div class="text-center p-3">
+                            {% if inventory.task.device.image %}
+                                <img src="{{ inventory.task.device.image.url }}" alt="{{ inventory.task.device.model_name }}" class="rs-product-img">
+                            {% else %}
+                                <div class="rs-product-img d-flex align-items-center justify-content-center bg-light rounded">
+                                    <i class="fa-solid fa-mobile-screen-button fa-4x text-muted opacity-25"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mt-auto">
+                            <span class="rs-badge-condition">Superb</span>
+                            <h6 class="rs-product-title">{{ inventory.task.device.model_name }}</h6>
+                            <p class="small text-muted mb-3">{{ inventory.task.device.brand }}</p>
+                            
+                            <div class="rs-price-container">
+                                <span class="rs-price">₹{{ inventory.final_price }}</span>
+                                <span class="rs-price-old fw-normal">₹{{ inventory.task.device.base_price }}</span>
+                                <span class="rs-discount">20% off</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="col-12 py-5 text-center">
+                    <i class="fa-solid fa-box-open fa-4x text-muted mb-3 opacity-25"></i>
+                    <p class="text-muted">No items found in this category.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

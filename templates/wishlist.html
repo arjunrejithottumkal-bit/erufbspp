@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Wishlist | Refurb Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex align-items-center mb-4">
+        <h2 class="m-0">My Wishlist</h2>
+        <span class="badge bg-teal ms-3" style="background-color: var(--rs-teal);">{{ items.count }} Items</span>
+    </div>
+
+    {% if items %}
+    <div class="row g-4">
+        {% for inventory in items %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="rs-card h-100 position-relative">
+                <a href="{% url 'toggle_wishlist' inventory.id %}" class="position-absolute top-0 end-0 m-3 btn btn-light rounded-circle shadow-sm border-0" style="z-index: 10;">
+                    <i class="fa-solid fa-heart text-danger"></i>
+                </a>
+                
+                <a href="{% url 'product_detail' inventory.id %}" class="text-decoration-none text-dark d-block">
+                    <div class="text-center p-3">
+                        {% if inventory.task.device.image %}
+                            <img src="{{ inventory.task.device.image.url }}" alt="{{ inventory.task.device.model_name }}" class="rs-product-img">
+                        {% else %}
+                            <div class="rs-product-img d-flex align-items-center justify-content-center bg-light rounded">
+                                <i class="fa-solid fa-image fa-4x text-muted opacity-25"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="p-3 pt-0">
+                        <span class="rs-badge-condition">Grade {{ inventory.grade }}</span>
+                        <h6 class="rs-product-title text-truncate mb-1">{{ inventory.task.device.brand }} {{ inventory.task.device.model_name }}</h6>
+                        
+                        <div class="rs-price-container mb-3">
+                            <span class="rs-price">₹{{ inventory.final_price }}</span>
+                            <span class="rs-price-old fw-normal">₹{{ inventory.task.device.base_price }}</span>
+                        </div>
+                    </div>
+                </a>
+                <div class="px-3 pb-3">
+                    <a href="{% url 'add_to_cart' inventory.id %}" class="btn btn-rs-teal w-100 py-2 small" style="background-color: var(--rs-teal); color: white;">Move to Cart</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fa-regular fa-heart fa-5x text-muted opacity-25"></i>
+        </div>
+        <h3>Your wishlist is empty</h3>
+        <p class="text-muted">Save items you like to see them here later.</p>
+        <a href="{% url 'home' %}" class="btn btn-rs-teal mt-3" style="background-color: var(--rs-teal); color: white;">Go to Shop</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

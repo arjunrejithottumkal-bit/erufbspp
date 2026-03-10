@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ inventory.task.device.brand }} {{ inventory.task.device.model_name }} - Refurb Store{% endblock %}
+
+{% block extra_head %}
+<style>
+    .rs-pd-container {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid var(--rs-border);
+        overflow: hidden;
+        margin-top: 30px;
+    }
+    .rs-pd-image-box {
+        background: white;
+        padding: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        border-right: 1px solid var(--rs-border);
+    }
+    .rs-pd-image {
+        max-height: 450px;
+        object-fit: contain;
+    }
+    .rs-pd-content {
+        padding: 40px;
+    }
+    .rs-assured-checklist {
+        background: #f0f9f8;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 25px 0;
+    }
+    .rs-assured-item {
+        font-size: 13px;
+        color: var(--rs-text-dark);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+    }
+    .rs-assured-item i {
+        color: var(--rs-teal);
+        margin-right: 10px;
+    }
+    .rs-pd-price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    .rs-pd-price {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--rs-black);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <nav aria-label="breadcrumb" class="mt-4">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="small text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item"><a href="#" class="small text-decoration-none text-muted">{{ inventory.task.device.category.name }}</a></li>
+            <li class="breadcrumb-item active small font-weight-bold" aria-current="page">{{ inventory.task.device.brand }}</li>
+        </ol>
+    </nav>
+
+    <div class="rs-pd-container shadow-sm">
+        <div class="row g-0">
+            <!-- Left: Image -->
+            <div class="col-lg-6">
+                <div class="rs-pd-image-box">
+                    {% if inventory.task.device.image %}
+                        <img src="{{ inventory.task.device.image.url }}" alt="{{ inventory.task.device.model_name }}" class="rs-pd-image img-fluid">
+                    {% else %}
+                        <div class="text-center opacity-25">
+                            <i class="fa-solid fa-image fa-10x text-muted"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right: Details -->
+            <div class="col-lg-6">
+                <div class="rs-pd-content">
+                    <span class="rs-badge-condition mb-2">Superb Condition</span>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h1 class="h2 m-0">{{ inventory.task.device.brand }} {{ inventory.task.device.model_name }}</h1>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'toggle_wishlist' inventory.id %}" class="btn btn-outline-secondary border-0 rounded-circle fs-4" title="{% if in_wishlist %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}">
+                                <i class="{% if in_wishlist %}fa-solid text-danger{% else %}fa-regular text-muted{% endif %} fa-heart"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted small mb-4">India's top rated refurbished choice</p>
+
+                    <div class="rs-pd-price-row">
+                        <span class="rs-pd-price">₹{{ inventory.final_price }}</span>
+                        <span class="rs-price-old fs-5">₹{{ inventory.task.device.base_price }}</span>
+                        <span class="rs-discount fs-5">30% OFF</span>
+                    </div>
+
+                    <div class="rs-assured-checklist">
+                        <h6 class="fw-bold mb-3"><i class="fa-solid fa-shield-check me-2 text-teal" style="color: var(--rs-teal);"></i>REFURB STORE ASSURED</h6>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <div class="rs-assured-item"><i class="fa-solid fa-circle-check"></i> 32 Point Quality Check</div>
+                                <div class="rs-assured-item"><i class="fa-solid fa-circle-check"></i> 6 Months Warranty</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="rs-assured-item"><i class="fa-solid fa-circle-check"></i> 7 Days Replacement</div>
+                                <div class="rs-assured-item"><i class="fa-solid fa-circle-check"></i> Free Shipping</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Product Specifications</h6>
+                        <div class="small text-muted border-start ps-3 py-1">
+                            {{ inventory.task.device.specs|linebreaksbr }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-5">
+                        <div class="col-6">
+                            {% if in_cart %}
+                                <a href="{% url 'cart_view' %}" class="btn btn-rs-yellow w-100 py-3">Proceed to Checkout</a>
+                            {% else %}
+                                <a href="{% url 'add_to_cart' inventory.id %}" class="btn btn-rs-yellow w-100 py-3">Buy Now</a>
+                            {% endif %}
+                        </div>
+                        <div class="col-6">
+                            {% if in_cart %}
+                                <a href="{% url 'cart_view' %}" class="btn btn-outline-dark w-100 py-3">Go to Cart</a>
+                            {% else %}
+                                <a href="{% url 'add_to_cart' inventory.id %}" class="btn btn-rs-black w-100 py-3">Add to Cart</a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-top">
+                        <div class="d-flex align-items-center text-muted small">
+                            <i class="fa-solid fa-truck-fast me-2 text-teal" style="color: var(--rs-teal);"></i>
+                            Delivery by <b>Tomorrow, 11th March</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

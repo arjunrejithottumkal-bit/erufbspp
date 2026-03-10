@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Sell Your Device | Refurb Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="bg-rs-teal p-4 text-white text-center" style="background-color: var(--rs-teal);">
+                    <i class="fa-solid fa-hand-holding-dollar fa-3x mb-3"></i>
+                    <h2 class="fw-bold">Sell Your Old Device</h2>
+                    <p class="mb-0 opacity-75">Get the best value for your gadgets in minutes!</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Device Details</label>
+                            <textarea name="device_details" class="form-control border-0 bg-light rounded-3 p-3" rows="4" placeholder="Enter Brand, Model, and Condition (e.g. iPhone 13, 128GB, Screen Scratched)" required></textarea>
+                            <div class="form-text mt-2">Provide as much detail as possible for an accurate quote.</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Contact Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text border-0 bg-light rounded-start-3"><i class="fa-solid fa-phone text-muted"></i></span>
+                                <input type="tel" name="contact_phone" class="form-control border-0 bg-light rounded-end-3 p-3" placeholder="Mobile Number" required>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-rs-teal btn-lg rounded-pill fw-bold py-3" style="background-color: var(--rs-teal); color: white; border: none;">
+                                Get A Quote Now
+                            </button>
+                            <a href="{% url 'home' %}" class="btn btn-link text-muted text-decoration-none">Back to Home</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-5 text-center">
+                <h5 class="fw-bold mb-4">How it works?</h5>
+                <div class="row g-4">
+                    <div class="col-4">
+                        <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px;">
+                            <span class="fw-bold text-rs-teal">1</span>
+                        </div>
+                        <p class="small text-muted">Submit Details</p>
+                    </div>
+                    <div class="col-4">
+                        <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px;">
+                            <span class="fw-bold text-rs-teal">2</span>
+                        </div>
+                        <p class="small text-muted">Expert Review</p>
+                    </div>
+                    <div class="col-4">
+                        <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px;">
+                            <span class="fw-bold text-rs-teal">3</span>
+                        </div>
+                        <p class="small text-muted">Get Paid!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

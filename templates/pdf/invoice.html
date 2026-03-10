@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Helvetica', 'Arial', sans-serif; color: #333; line-height: 1.6; }
+        .header { text-align: center; border-bottom: 2px solid #00cfb1; padding-bottom: 20px; margin-bottom: 30px; }
+        .invoice-title { font-size: 28px; font-weight: bold; color: #00cfb1; }
+        .info-row { margin-bottom: 20px; }
+        .info-col { width: 50%; float: left; }
+        .clear { clear: both; }
+        .table { width: 100%; border-collapse: collapse; margin: 30px 0; }
+        .table th { background: #f8f9fa; border-bottom: 2px solid #dee2e6; padding: 12px; text-align: left; }
+        .table td { border-bottom: 1px solid #dee2e6; padding: 12px; }
+        .total-section { text-align: right; margin-top: 30px; font-size: 18px; font-weight: bold; }
+        .footer { text-align: center; font-size: 12px; color: #777; margin-top: 50px; border-top: 1px solid #eee; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="invoice-title">TAX INVOICE</div>
+        <div>{{ company_name }}</div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-col">
+            <strong>Billed To:</strong><br>
+            {{ order.customer.first_name }} {{ order.customer.last_name }}<br>
+            {{ order.shipping_address|linebreaksbr }}<br>
+            Phone: {{ order.customer.phone_number }}
+        </div>
+        <div class="info-col" style="text-align: right;">
+            <strong>Invoice Details:</strong><br>
+            Invoice #: INV-{{ order.id }}<br>
+            Date: {{ today|date:"d M Y" }}<br>
+            Order ID: #ORD-{{ order.id }}
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Payment Method</th>
+                <th style="text-align: right;">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <strong>{{ order.inventory_item.task.device.brand }} {{ order.inventory_item.task.device.model_name }}</strong><br>
+                    <small>Specs: {{ order.inventory_item.task.device.specs }}</small><br>
+                    <small>Grade: {{ order.inventory_item.grade }}</small>
+                </td>
+                <td>{{ order.payment_method }}</td>
+                <td style="text-align: right;">₹{{ order.inventory_item.final_price }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total-section">
+        Total Amount Paid: ₹{{ order.inventory_item.final_price }}
+    </div>
+
+    <div class="footer">
+        This is a computer generated invoice and does not require a physical signature.<br>
+        Thank you for choosing Refurb Store!
+    </div>
+</body>
+</html>

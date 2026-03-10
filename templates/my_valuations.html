@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}My Sell Requests | Refurb Store{% endblock %}
+
+{% block extra_head %}
+<style>
+:root { --teal: #42b3a1; }
+.status-badge { padding: 5px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; }
+.status-QUOTE_GIVEN { background: #fff3cd; color: #856404; }
+.status-ACCEPTED { background: #d1e7dd; color: #0f5132; }
+.status-PICKUP_SCHEDULED { background: #cfe2ff; color: #084298; }
+.status-INSPECTING { background: #e2d9f3; color: #5a1f8a; }
+.status-PAID { background: #d1e7dd; color: #0f5132; }
+.status-CANCELLED { background: #f8d7da; color: #842029; }
+.valuation-card { border: 2px solid #f0f0f0; border-radius: 16px; padding: 24px; background: white; margin-bottom: 20px; transition: box-shadow 0.2s; }
+.valuation-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.condition-tag { display: inline-block; padding: 3px 10px; border-radius: 50px; font-size: 0.72rem; font-weight: 600; }
+.condition-tag.yes { background: #f8d7da; color: #842029; }
+.condition-tag.no { background: #d1e7dd; color: #0f5132; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">My Sell Requests</h2>
+            <p class="text-muted mb-0">Track all your device sell quotes and pickups.</p>
+        </div>
+        <a href="{% url 'sell_device' %}" class="btn px-4 py-2 fw-bold text-white" style="background: var(--teal); border-radius: 50px;">
+            <i class="fa-solid fa-plus me-2"></i>New Quote
+        </a>
+    </div>
+
+    {% if not valuations %}
+    <div class="text-center py-5">
+        <i class="fa-solid fa-boxes-stacked text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+        <h5 class="mt-4 text-muted fw-bold">No sell requests yet!</h5>
+        <p class="text-muted">Get an instant quote for your old device.</p>
+        <a href="{% url 'sell_device' %}" class="btn btn-lg mt-2 fw-bold text-white px-5" style="background: var(--teal); border-radius: 50px;">Sell a Device</a>
+    </div>
+    {% else %}
+
+    {% for v in valuations %}
+    <div class="valuation-card">
+        <div class="row align-items-center">
+            <div class="col-md-5">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background: #f8f9fa;">
+                        <i class="fa-solid fa-mobile-screen-button fs-4" style="color: var(--teal);"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">{{ v.device.brand }} {{ v.device.model_name }}</h6>
+                        <span class="text-muted small">Submitted on {{ v.created_at|date:"d M, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mt-3 mt-md-0">
+                <div class="small text-muted text-uppercase fw-bold mb-1">Quoted Price</div>
+                <div class="fs-5 fw-bold" style="color: var(--teal);">₹{{ v.predicted_price|floatformat:0 }}</div>
+                {% if v.pickup_date %}
+                <div class="small text-muted mt-1"><i class="fa-solid fa-calendar-check me-1"></i>Pickup: {{ v.pickup_date|date:"d M, Y" }}</div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-2 mt-3 mt-md-0">
+                <span class="status-badge status-{{ v.status }}">{{ v.get_status_display }}</span>
+            </div>
+
+            <div class="col-md-2 mt-3 mt-md-0 text-end">
+                <button class="btn btn-sm btn-light rounded-pill px-3" type="button" data-bs-toggle="collapse" data-bs-target="#details-{{ v.id }}">
+                    Details <i class="fa-solid fa-chevron-down ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Expandable Condition Details -->
+        <div class="collapse mt-3" id="details-{{ v.id }}">
+            <hr class="my-3 opacity-10">
+            <h6 class="fw-bold mb-3 small text-uppercase text-muted">Condition Report</h6>
+            <div class="d-flex flex-wrap gap-2">
+                {% for question, answer in v.condition_report.items %}
+                <div class="d-flex align-items-center gap-2 bg-light rounded-3 px-3 py-2">
+                    <span class="small text-muted">{{ question }}</span>
+                    <span class="condition-tag {% if answer == 'Yes' %}yes{% else %}no{% endif %}">{{ answer }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if v.status == 'QUOTE_GIVEN' and v.is_accepted == False %}
+            <div class="mt-4 p-3 bg-light rounded-3">
+                <h6 class="fw-bold mb-2">Accept Quote & Schedule Pickup</h6>
+                <form action="{% url 'confirm_valuation' v.id %}" method="POST" class="d-flex gap-3 align-items-end flex-wrap">
+                    {% csrf_token %}
+                    <div>
+                        <label class="form-label small fw-bold">Pick a date</label>
+                        <input type="date" name="pickup_date" class="form-control rounded-3" required>
+                    </div>
+                    <button type="submit" class="btn fw-bold text-white" style="background: var(--teal); border-radius: 50px; padding: 10px 28px;">
+                        <i class="fa-solid fa-calendar-check me-2"></i>Confirm Pickup
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Book a Repair | Refurb Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="bg-primary p-4 text-white text-center">
+                    <i class="fa-solid fa-screwdriver-wrench fa-3x mb-3"></i>
+                    <h2 class="fw-bold">Hassle-Free Repairs</h2>
+                    <p class="mb-0 opacity-75">Professional repair services at your doorstep!</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Device & Issue Details</label>
+                            <textarea name="device_details" class="form-control border-0 bg-light rounded-3 p-3" rows="4" placeholder="Enter Device Model and Issue (e.g. MacBook Air M1, Broken Screen)" required></textarea>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Contact Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text border-0 bg-light rounded-start-3"><i class="fa-solid fa-phone text-muted"></i></span>
+                                <input type="tel" name="contact_phone" class="form-control border-0 bg-light rounded-end-3 p-3" placeholder="Mobile Number" required>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 border-0">
+                                Book Appointment
+                            </button>
+                            <a href="{% url 'home' %}" class="btn btn-link text-muted text-decoration-none">Back to Home</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <div class="card bg-light border-0 rounded-4 p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fa-solid fa-shield-check text-success fs-3 me-3"></i>
+                        <h6 class="fw-bold mb-0">90 Days Warranty on Repairs</h6>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa-solid fa-truck-fast text-primary fs-3 me-3"></i>
+                        <h6 class="fw-bold mb-0">Free Pickup & Drop</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

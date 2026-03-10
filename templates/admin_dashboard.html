@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}Central Dashboard | RefurbStore Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+:root { --teal: #42b3a1; }
+.admin-card { border: 1px solid #e9ecef; border-radius: 16px; transition: transform 0.2s, box-shadow 0.2s; background: white; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+.admin-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.06); }
+.card-icon-box { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+.stat-value { font-size: 2.2rem; font-weight: 800; line-height: 1; margin-top: 12px; }
+.text-teal { color: var(--teal); }
+.bg-teal-light { background: rgba(66, 179, 161, 0.1); color: var(--teal); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-light pb-5" style="min-height: calc(100vh - 80px);">
+    <div class="container py-5">
+        
+        <div class="mb-5">
+            <h2 class="fw-bold mb-1">Admin Central Hub</h2>
+            <p class="text-muted">Overview of store activity and management modules.</p>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row g-4 mb-5">
+            <!-- Orders Card -->
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'admin_orders_view' %}" class="text-decoration-none text-dark">
+                    <div class="admin-card p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted fw-bold text-uppercase mb-0">Customer Orders</h6>
+                                <div class="stat-value">{{ pending_orders }}</div>
+                                <div class="small fw-bold text-warning mt-1">Pending Processing</div>
+                            </div>
+                            <div class="card-icon-box bg-warning bg-opacity-10 text-warning">
+                                <i class="fa-solid fa-boxes-packing"></i>
+                            </div>
+                        </div>
+                        <div class="mt-auto pt-4 small text-muted fw-bold text-end">
+                            View All {{ total_orders }} Orders <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Repairs Card -->
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'manage_service_requests' %}" class="text-decoration-none text-dark">
+                    <div class="admin-card p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted fw-bold text-uppercase mb-0">Repair Requests</h6>
+                                <div class="stat-value">{{ pending_repairs }}</div>
+                                <div class="small fw-bold text-danger mt-1">Require Attention</div>
+                            </div>
+                            <div class="card-icon-box bg-danger bg-opacity-10 text-danger">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </div>
+                        </div>
+                        <div class="mt-auto pt-4 small text-muted fw-bold text-end">
+                            Manage Services <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Buyback/Sell Card -->
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'manage_service_requests' %}" class="text-decoration-none text-dark">
+                    <div class="admin-card p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted fw-bold text-uppercase mb-0">Device Pickups</h6>
+                                <div class="stat-value">{{ pending_sells }}</div>
+                                <div class="small fw-bold text-teal mt-1">Accepted Quotes</div>
+                            </div>
+                            <div class="card-icon-box bg-teal-light">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                        </div>
+                        <div class="mt-auto pt-4 small text-muted fw-bold text-end">
+                            Manage Buybacks <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Devices Card -->
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'admin_devices' %}" class="text-decoration-none text-dark">
+                    <div class="admin-card p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted fw-bold text-uppercase mb-0">Device Catalog</h6>
+                                <div class="stat-value">{{ total_devices }}</div>
+                                <div class="small fw-bold text-primary mt-1">Active Models</div>
+                            </div>
+                            <div class="card-icon-box bg-primary bg-opacity-10 text-primary">
+                                <i class="fa-solid fa-mobile-screen-button"></i>
+                            </div>
+                        </div>
+                        <div class="mt-auto pt-4 small text-muted fw-bold text-end">
+                            Manage Catalog <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity Module -->
+        <div class="row g-4">
+            
+            <!-- Recent Orders -->
+            <div class="col-lg-6">
+                <div class="admin-card p-0">
+                    <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Recent Shop Orders</h5>
+                        <a href="{% url 'admin_orders_view' %}" class="btn btn-sm btn-light rounded-pill px-3">View All</a>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        {% for order in recent_orders %}
+                        <div class="list-group-item p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold mb-1">Order #{{ order.id }} &mdash; {{ order.customer.username }}</div>
+                                    <div class="small text-muted">{{ order.inventory_item.task.device.brand }} {{ order.inventory_item.task.device.model_name }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge {% if order.status == 'PENDING' %}bg-warning text-dark{% elif order.status == 'ACCEPTED' %}bg-info text-dark{% elif order.status == 'SHIPPED' %}bg-primary{% elif order.status == 'DELIVERED' %}bg-success{% else %}bg-danger{% endif %} rounded-pill px-3 py-2 ms-2">{{ order.get_status_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="p-4 text-center text-muted">No orders found.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Services -->
+            <div class="col-lg-6">
+                <div class="admin-card p-0">
+                    <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Recent Service Requests</h5>
+                        <a href="{% url 'manage_service_requests' %}" class="btn btn-sm btn-light rounded-pill px-3">View All</a>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        {% for req in recent_services %}
+                        <div class="list-group-item p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold mb-1">
+                                        <span class="text-muted small me-2">{% if req.request_type == 'SELL' %}<i class="fa-solid fa-money-bill text-success"></i> SELL{% else %}<i class="fa-solid fa-wrench text-danger"></i> REPAIR{% endif %}</span> 
+                                        {{ req.user.username|default:"Guest" }}
+                                    </div>
+                                    <div class="small text-muted">{{ req.device_details }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge {% if req.status == 'PENDING' %}bg-warning text-dark{% elif req.status == 'COMPLETED' %}bg-success{% else %}bg-secondary{% endif %} rounded-pill px-3 py-2">{{ req.get_status_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="p-4 text-center text-muted">No service requests found.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

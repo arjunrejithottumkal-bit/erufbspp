@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | Refurb Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h3 class="fw-bold mb-4">Account Settings</h3>
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">First Name</label>
+                                <input type="text" name="first_name" class="form-control form-control-lg" value="{{ user.first_name }}" placeholder="Your first name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Last Name</label>
+                                <input type="text" name="last_name" class="form-control form-control-lg" value="{{ user.last_name }}" placeholder="Your last name">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-muted">Email Address (Read-only)</label>
+                                <input type="email" class="form-control form-control-lg bg-light" value="{{ user.email }}" readonly>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-muted">Phone Number</label>
+                                <input type="text" name="phone_number" class="form-control form-control-lg" value="{{ user.phone_number }}" placeholder="+91 9876543210">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-muted">Shipping Address</label>
+                                <textarea name="address" class="form-control form-control-lg" rows="4" placeholder="Enter your full address for faster checkout">{{ user.address }}</textarea>
+                            </div>
+                            <div class="col-12 mt-5">
+                                <button type="submit" class="btn btn-rs-teal w-100 py-3 fw-bold" style="background-color: var(--rs-teal); color: white;">Save Changes</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <a href="{% url 'orders_view' %}" class="btn btn-link text-decoration-none text-muted">
+                    <i class="fa-solid fa-box-open me-2"></i> View Order History
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

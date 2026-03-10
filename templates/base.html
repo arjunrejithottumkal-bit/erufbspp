@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Refurb Store | India's Best Refurbished Store{% endblock %}</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3.0">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Header Tier 1 -->
+    <div class="rs-header-top">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a href="{% url 'home' %}" class="rs-logo">Refurb<span>Store</span></a>
+            
+            <div class="d-flex align-items-center flex-grow-1 mx-5 d-none d-md-flex">
+                <form action="{% url 'search' %}" method="get" class="rs-search-container w-100">
+                    <button type="submit" class="btn border-0 p-0 text-muted">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                    <input type="text" name="q" class="rs-search-input" value="{{ query|default:'' }}" placeholder="Search for refurbished phones, laptops and more...">
+                </form>
+            </div>
+            
+            <div class="d-flex align-items-center gap-4">
+                <a href="{% url 'wishlist' %}" class="text-dark text-decoration-none d-none d-lg-block position-relative">
+                    <i class="fa-regular fa-heart fs-5"></i>
+                    {% if user.is_authenticated and user.wishlist.items.count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                            {{ user.wishlist.items.count }}
+                        </span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'cart_view' %}" class="text-dark text-decoration-none position-relative">
+                    <i class="fa-solid fa-cart-shopping fs-5"></i>
+                    {% if user.is_authenticated and user.cart.items.count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-teal" style="background-color: var(--rs-teal); font-size: 0.6rem;">
+                            {{ user.cart.items.count }}
+                        </span>
+                    {% endif %}
+                </a>
+                {% if user.is_authenticated %}
+                    <div class="dropdown">
+                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0" type="button" data-bs-toggle="dropdown">
+                            <i class="fa-regular fa-user fs-5"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                            {% if user.role == 'ADMIN' %}
+                                <li><a class="dropdown-item py-2 fw-bold text-rs-teal" href="{% url 'admin_dashboard' %}"><i class="fa-solid fa-shield-halved me-2"></i>Admin Dashboard</a></li>
+                                <li><a class="dropdown-item py-2 fw-bold text-rs-teal" href="{% url 'technician_dashboard' %}"><i class="fa-solid fa-toolbox me-2"></i>Technician Hub</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            {% elif user.role == 'TECHNICIAN' %}
+                                <li><a class="dropdown-item py-2 fw-bold text-rs-teal" href="{% url 'technician_dashboard' %}"><i class="fa-solid fa-screwdriver-wrench me-2"></i>Technician Dashboard</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            <li><a class="dropdown-item py-2" href="{% url 'profile_view' %}"><i class="fa-solid fa-user-gear me-2 text-muted"></i>Account Settings</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'orders_view' %}"><i class="fa-solid fa-box me-2 text-muted"></i>My Orders</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'my_valuations' %}"><i class="fa-solid fa-tags me-2 text-muted"></i>My Sell Requests</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="rs-login-btn text-decoration-none">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tier 2 -->
+    <nav class="rs-nav-bar d-none d-md-block">
+        <div class="container">
+            <div class="d-flex align-items-center">
+                <div class="dropdown me-4">
+                    <a href="#" class="rs-nav-link dropdown-toggle" data-bs-toggle="dropdown">Shop Categories</a>
+                    <ul class="dropdown-menu shadow border-0 mt-2">
+                        {% for cat in all_categories %}
+                            <li><a class="dropdown-item py-2" href="{% url 'category' cat.name|lower %}">{{ cat.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <a href="{% url 'home' %}" class="rs-nav-link">Home</a>
+                <a href="{% url 'category' 'mobiles' %}" class="rs-nav-link">Smartphones</a>
+                <a href="{% url 'category' 'laptops' %}" class="rs-nav-link">Laptops</a>
+                <a href="{% url 'category' 'tablets' %}" class="rs-nav-link">Tablets</a>
+                <a href="{% url 'category' 'watches' %}" class="rs-nav-link">Smartwatches</a>
+                <a href="{% url 'category' 'audio' %}" class="rs-nav-link">Audio</a>
+                <a href="{% url 'category' 'gaming' %}" class="rs-nav-link">Gaming</a>
+                <a href="{% url 'category' 'tvs' %}" class="rs-nav-link">TVs</a>
+                <div class="ms-auto d-flex gap-2">
+                    <a href="{% url 'sell_device' %}" class="rs-nav-link text-success fw-bold"><i class="fa-solid fa-money-bill-trend-up me-1"></i>Sell</a>
+                    <!-- <a href="#" class="rs-nav-link text-primary fw-bold"><i class="fa-solid fa-screwdriver-wrench me-1"></i>Repair</a> -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Subheader Strip -->
+    <div class="rs-subheader-strip">
+        <div class="container">
+            <i class="fa-solid fa-shield-check me-2"></i> India's Largest Refurbished Devices Store - 100% Quality Inspected
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="rs-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <a href="{% url 'home' %}" class="rs-logo mb-3 d-inline-block">Refurb<span>Store</span></a>
+                    <p class="text-muted small pe-lg-5">India's leading marketplace for certified refurbished electronics. We ensure top quality through 32-point inspection.</p>
+                    <div class="d-flex gap-3 mt-4">
+                        <a href="#" class="text-secondary"><i class="fa-brands fa-facebook-f fs-5"></i></a>
+                        <a href="#" class="text-secondary"><i class="fa-brands fa-twitter fs-5"></i></a>
+                        <a href="#" class="text-secondary"><i class="fa-brands fa-instagram fs-5"></i></a>
+                        <a href="#" class="text-secondary"><i class="fa-brands fa-youtube fs-5"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4 rs-footer-col">
+                    <h5>SERVICES</h5>
+                    <a href="{% url 'category' 'mobiles' %}" class="rs-footer-link">Buy Phones</a>
+                    <a href="{% url 'category' 'laptops' %}" class="rs-footer-link">Buy Laptops</a>
+                    <a href="{% url 'sell_device' %}" class="rs-footer-link">Sell My Phone</a>
+                    <!-- <a href="#" class="rs-footer-link">Request Repair</a> -->
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4 rs-footer-col">
+                    <h5>COMPANY</h5>
+                    <a href="#" class="rs-footer-link">About Us</a>
+                    <a href="#" class="rs-footer-link">Contact Us</a>
+                    <a href="#" class="rs-footer-link">Careers</a>
+                    <a href="#" class="rs-footer-link">Privacy Policy</a>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5>DOWNLOAD APP</h5>
+                    <p class="text-muted small mb-3">Get the Refurb Store app for exclusive deals.</p>
+                    <div class="d-flex gap-2">
+                        <div class="bg-dark p-2 rounded d-flex align-items-center text-white" style="cursor: pointer;">
+                            <i class="fa-brands fa-apple fs-4 me-2"></i>
+                            <div style="font-size: 10px; line-height: 1;">Download on the <br><span class="fw-bold fs-6">App Store</span></div>
+                        </div>
+                        <div class="bg-dark p-2 rounded d-flex align-items-center text-white" style="cursor: pointer;">
+                            <i class="fa-brands fa-google-play fs-4 me-2"></i>
+                            <div style="font-size: 10px; line-height: 1;">Get it on <br><span class="fw-bold fs-6">Google Play</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top mt-5 pt-4 text-center text-muted small">
+                <p>&copy; 2026 Refurb Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI Chatbot Floating Button -->
+    <div class="rs-chatbot-container">
+        <!-- Chat Toggle Button -->
+        <button id="chatbot-toggle" class="rs-chatbot-toggle shadow-lg">
+            <i class="fa-solid fa-message"></i>
+            <span class="pulse-ring"></span>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="chatbot-window" class="rs-chatbot-window d-none shadow-lg">
+            <div class="rs-chatbot-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="rs-bot-avatar me-2">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h6 class="m-0 fw-bold">Store Assistant</h6>
+                        <small class="text-success" style="font-size: 10px;"><i class="fa-solid fa-circle me-1"></i> AI Online</small>
+                    </div>
+                </div>
+                <button id="chatbot-close" class="btn btn-link text-white p-0"><i class="fa-solid fa-xmark fs-5"></i></button>
+            </div>
+            
+            <div id="chatbot-messages" class="rs-chatbot-messages">
+                <div class="bot-msg">Hi! 👋 I'm your Refurb Store Assistant. How can I help you today?</div>
+                <div class="quick-actions-container">
+                    <div class="small text-muted mb-2 ps-1">Try asking:</div>
+                    <div class="quick-actions">
+                        <button class="btn btn-sm btn-outline-teal rounded-pill mb-1 me-1 quick-act" data-msg="Track my order">Track Order</button>
+                        <button class="btn btn-sm btn-outline-teal rounded-pill mb-1 me-1 quick-act" data-msg="Warranty info">Warranty</button>
+                        <button class="btn btn-sm btn-outline-teal rounded-pill mb-1 me-1 quick-act" data-msg="Sell device info">Sell Device</button>
+                        <button class="btn btn-sm btn-outline-teal rounded-pill mb-1 me-1 quick-act" data-msg="Show me iPhone 15 specs">iPhone 15 Specs</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rs-chatbot-footer">
+                <div class="typing-indicator d-none" id="typing-indicator">
+                    <span></span><span></span><span></span>
+                </div>
+                <form id="chatbot-form" class="d-flex gap-2">
+                    <input type="text" id="chatbot-input" class="form-control form-control-sm rounded-pill border-0 bg-light" placeholder="Ask me something..." autocomplete="off">
+                    <button type="submit" class="btn btn-rs-teal btn-sm rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: var(--rs-teal); color: white; border: none;">
+                        <i class="fa-solid fa-paper-plane" style="font-size: 12px;"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Styles -->
+    <style>
+        .rs-chatbot-container { position: fixed; bottom: 30px; right: 30px; z-index: 9999; }
+        .rs-chatbot-toggle { 
+            width: 60px; height: 60px; border-radius: 50%; background: var(--rs-teal); color: white; border: none; 
+            font-size: 24px; display: flex; align-items: center; justify-content: center; position: relative;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .rs-chatbot-toggle:hover { transform: scale(1.1) rotate(5deg); }
+        .rs-chatbot-toggle .pulse-ring {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%; background: var(--rs-teal); opacity: 0.5; z-index: -1;
+            animation: rs-pulse 2s infinite;
+        }
+        @keyframes rs-pulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        .rs-chatbot-window {
+            position: absolute; bottom: 80px; right: 0; width: 350px; height: 500px;
+            background: white; border-radius: 20px; flex-direction: column; overflow: hidden;
+            display: flex; box-shadow: 0 15px 50px rgba(0,0,0,0.15); border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease; transform-origin: bottom right;
+        }
+        .rs-chatbot-window.d-none { display: none !important; }
+        
+        .rs-chatbot-header { background: var(--rs-teal); color: white; padding: 15px 20px; }
+        .rs-bot-avatar { width: 38px; height: 38px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        
+        .rs-chatbot-messages { flex: 1; padding: 20px; overflow-y: auto; background: #fff; scroll-behavior: smooth; display: flex; flex-direction: column; }
+        .bot-msg, .user-msg { margin-bottom: 12px; padding: 12px 16px; border-radius: 18px; font-size: 14px; max-width: 85%; line-height: 1.5; }
+        .bot-msg { background: #f0f2f2; color: #333; align-self: flex-start; border-bottom-left-radius: 4px; }
+        .user-msg { background: var(--rs-teal); color: white; align-self: flex-end; border-bottom-right-radius: 4px; margin-left: auto; }
+        
+        .quick-actions-container { margin-top: 5px; margin-bottom: 15px; }
+        .quick-act { border-color: #e0e0e0; color: #666; font-weight: 500; font-size: 12px; transition: all 0.2s; }
+        .quick-act:hover { background: var(--rs-bg-gray); color: var(--rs-teal); border-color: var(--rs-teal); }
+
+        .rs-chatbot-footer { padding: 15px 20px; border-top: 1px solid #f0f0f0; background: white; }
+        
+        /* Typing Indicator */
+        .typing-indicator { align-self: flex-start; background: #f0f2f2; padding: 12px 16px; border-radius: 18px; border-bottom-left-radius: 4px; margin-bottom: 15px; display: flex; gap: 4px; }
+        .typing-indicator span { height: 6px; width: 6px; background-color: #9E9E9E; border-radius: 50%; opacity: 0.4; animation: rs-blink 1s infinite; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes rs-blink { 0%, 100% { opacity: 0.4; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+        /* Custom scrollbar */
+        .rs-chatbot-messages::-webkit-scrollbar { width: 4px; }
+        .rs-chatbot-messages::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 10px; }
+        
+        @media (max-width: 576px) {
+            .rs-chatbot-window { width: calc(100vw - 40px); height: calc(100vh - 120px); right: -10px; bottom: 70px; }
+            .rs-chatbot-container { bottom: 20px; right: 20px; }
+        }
+    </style>
+
+    <!-- Chatbot Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatToggle = document.getElementById('chatbot-toggle');
+            const chatWindow = document.getElementById('chatbot-window');
+            const chatClose = document.getElementById('chatbot-close');
+            const chatForm = document.getElementById('chatbot-form');
+            const chatInput = document.getElementById('chatbot-input');
+            const chatMessages = document.getElementById('chatbot-messages');
+            const typingInd = document.getElementById('typing-indicator');
+
+            chatToggle.addEventListener('click', () => {
+                chatWindow.classList.toggle('d-none');
+                if(!chatWindow.classList.contains('d-none')) {
+                    chatInput.focus();
+                }
+            });
+
+            chatClose.addEventListener('click', () => {
+                chatWindow.classList.add('d-none');
+            });
+
+            function scrollToBottom() {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function addMessage(text, type) {
+                const div = document.createElement('div');
+                div.className = type === 'user' ? 'user-msg' : 'bot-msg';
+                // Handle bold text and line breaks
+                let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+                formattedText = formattedText.replace(/\n/g, '<br>');
+                div.innerHTML = formattedText;
+                
+                chatMessages.appendChild(div);
+                scrollToBottom();
+            }
+
+            // Quick actions delegation
+            chatMessages.addEventListener('click', function(e) {
+                if (e.target.classList.contains('quick-act')) {
+                    const msg = e.target.dataset.msg;
+                    handleChatSubmit(msg);
+                }
+            });
+
+            async function handleChatSubmit(text) {
+                if (!text || !text.trim()) return;
+                
+                addMessage(text, 'user');
+                chatInput.value = '';
+                
+                // Show typing indicator
+                typingInd.classList.remove('d-none');
+                chatMessages.appendChild(typingInd);
+                scrollToBottom();
+
+                try {
+                    const response = await fetch('/chatbot/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: JSON.stringify({ message: text })
+                    });
+                    const data = await response.json();
+                    
+                    setTimeout(() => {
+                        typingInd.classList.add('d-none');
+                        if (data.message) {
+                            addMessage(data.message, 'bot');
+                        } else {
+                            addMessage("I'm sorry, I'm having trouble processing your request right now.", 'bot');
+                        }
+                    }, 600 + Math.random() * 600); // Varied delay for natural feel
+                } catch (error) {
+                    typingInd.classList.add('d-none');
+                    addMessage("Oops! Something went wrong. Please check your connection.", 'bot');
+                }
+            }
+
+            chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleChatSubmit(chatInput.value);
+            });
+        });
+    </script>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

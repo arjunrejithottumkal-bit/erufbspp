@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Banners -->
+<div class="container mt-4">
+    <div id="heroCarousel" class="carousel slide rs-banner-carousel" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="rs-banner-item" style="background: url('{% static 'img/banners/mobile_banner.png' %}'); background-size: cover; background-position: center;">
+                    <div class="rs-banner-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(0,0,0,0.8), transparent);"></div>
+                    <div class="rs-banner-content" style="position: relative; z-index: 2;">
+                        <h2 class="text-white">Deals that make <br>wallets happy!</h2>
+                        <p class="fs-5 text-white-50">Lowest Prices on Refurbished Mobiles.</p>
+                        <a href="{% url 'category' 'mobiles' %}" class="btn btn-rs-yellow">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="rs-banner-item" style="background: url('{% static 'img/banners/laptop_banner.png' %}'); background-size: cover; background-position: center;">
+                    <div class="rs-banner-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(0,0,0,0.8), transparent);"></div>
+                    <div class="rs-banner-content" style="position: relative; z-index: 2;">
+                        <h2 class="text-white">Work Smart with <br>Refurbished Laptops</h2>
+                        <p class="fs-5 text-white-50">Up to 70% Off on Top Brands.</p>
+                        <a href="{% url 'category' 'laptops' %}" class="btn btn-rs-yellow">View Laptops</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</div>
+
+<!-- Categories Grid -->
+<div class="container rs-section">
+    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-4 g-4 d-flex justify-content-center">
+        <div class="col">
+            <a href="{% url 'category' 'mobiles' %}" class="rs-card text-center p-3 h-100">
+                <div class="mb-2"><i class="fa-solid fa-mobile-screen-button fa-2x text-teal" style="color: var(--rs-teal);"></i></div>
+                <h6 class="m-0">Phones</h6>
+            </a>
+        </div>
+        <div class="col">
+            <a href="{% url 'category' 'laptops' %}" class="rs-card text-center p-3 h-100">
+                <div class="mb-2"><i class="fa-solid fa-laptop fa-2x text-teal" style="color: var(--rs-teal);"></i></div>
+                <h6 class="m-0">Laptops</h6>
+            </a>
+        </div>
+        <div class="col">
+            <a href="{% url 'category' 'tablets' %}" class="rs-card text-center p-3 h-100">
+                <div class="mb-2"><i class="fa-solid fa-tablet-screen-button fa-2x text-teal" style="color: var(--rs-teal);"></i></div>
+                <h6 class="m-0">Tablets</h6>
+            </a>
+        </div>
+        <div class="col">
+            <a href="{% url 'category' 'watches' %}" class="rs-card text-center p-3 h-100">
+                <div class="mb-2"><i class="fa-brands fa-apple fa-2x text-teal" style="color: var(--rs-teal);"></i></div>
+                <h6 class="m-0">Watches</h6>
+            </a>
+        </div>
+        <div class="col">
+            <a href="{% url 'category' 'audio' %}" class="rs-card text-center p-3 h-100">
+                <div class="mb-2"><i class="fa-solid fa-headphones fa-2x text-teal" style="color: var(--rs-teal);"></i></div>
+                <h6 class="m-0">Audio</h6>
+            </a>
+        </div>
+        <div class="col">
+            <a href="{% url 'category' 'gaming' %}" class="rs-card text-center p-3 h-100">
+                <div class="mb-2"><i class="fa-solid fa-gamepad fa-2x text-teal" style="color: var(--rs-teal);"></i></div>
+                <h6 class="m-0">Gaming</h6>
+            </a>
+        </div>
+        <div class="col">
+            <a href="{% url 'category' 'tvs' %}" class="rs-card text-center p-3 h-100">
+                <div class="mb-2"><i class="fa-solid fa-tv fa-2x text-teal" style="color: var(--rs-teal);"></i></div>
+                <h6 class="m-0">TVs</h6>
+            </a>
+        </div>
+        <div class="col">
+            <a href="/sell/" class="rs-card text-center p-3 h-100">
+                <div class="mb-2"><i class="fa-solid fa-hand-holding-dollar fa-2x text-teal" style="color: var(--rs-teal);"></i></div>
+                <h6 class="m-0">Sell Device</h6>
+            </a>
+        </div>
+    </div>
+</div>
+
+
+<!-- Featured Products -->
+<div class="container rs-section pt-0">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h3 class="m-0">Best Selling Devices</h3>
+        <a href="{% url 'category' 'mobiles' %}" class="text-teal text-decoration-none fw-bold" style="color: var(--rs-teal);">View All <i class="fa-solid fa-chevron-right ms-1"></i></a>
+    </div>
+    
+    <div class="row g-4">
+        {% for inventory in featured_items %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <a href="{% url 'product_detail' inventory.id %}" class="rs-card">
+                <div class="rs-badge-assured">REFURB STORE ASSURED</div>
+                <div class="text-center">
+                    {% if inventory.task.device.image %}
+                        <img src="{{ inventory.task.device.image.url }}" alt="{{ inventory.task.device.model_name }}" class="rs-product-img">
+                    {% else %}
+                        <div class="rs-product-img d-flex align-items-center justify-content-center bg-light rounded">
+                            <i class="fa-solid fa-image fa-4x text-muted opacity-25"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <span class="rs-badge-condition">Superb</span>
+                <h6 class="rs-product-title text-truncate">{{ inventory.task.device.model_name }}</h6>
+                <p class="small text-muted mb-3">{{ inventory.task.device.brand }}</p>
+                
+                <div class="rs-price-container">
+                    <span class="rs-price">₹{{ inventory.final_price }}</span>
+                    <span class="rs-price-old fw-normal">₹{{ inventory.task.device.base_price }}</span>
+                    <span class="rs-discount">25% off</span>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Why Buy From Us -->
+<div class="bg-white border-top border-bottom py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <i class="fa-solid fa-microchip fa-2x mb-3 text-teal" style="color: var(--rs-teal);"></i>
+                <h6 class="fw-bold">32 Point Inspection</h6>
+                <p class="small text-muted">Rigorously tested by experts</p>
+            </div>
+            <div class="col-md-3">
+                <i class="fa-solid fa-shield-halved fa-2x mb-3 text-teal" style="color: var(--rs-teal);"></i>
+                <h6 class="fw-bold">6 Months Warranty</h6>
+                <p class="small text-muted">Complete peace of mind</p>
+            </div>
+            <div class="col-md-3">
+                <i class="fa-solid fa-truck-fast fa-2x mb-3 text-teal" style="color: var(--rs-teal);"></i>
+                <h6 class="fw-bold">Free Shipping</h6>
+                <p class="small text-muted">On all orders above ₹4,999</p>
+            </div>
+            <div class="col-md-3">
+                <i class="fa-solid fa-rotate-left fa-2x mb-3 text-teal" style="color: var(--rs-teal);"></i>
+                <h6 class="fw-bold">7 Days Replacement</h6>
+                <p class="small text-muted">No questions asked</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
